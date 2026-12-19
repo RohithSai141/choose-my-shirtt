@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help Me Pick a Shirt!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            charcoal: '#1F1F1F',
+            terracotta: '#D96B52',
+            terracottaDark: '#C25941',
+            blush: '#F4E3DD',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(31, 31, 31, 0.06)',
+            hover: '0 14px 36px rgba(217, 107, 82, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth custom animations and micro-interactions */
+    body {
+      background-color: #FAF7F2;
+      color: #1F1F1F;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes heartBeat {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.3); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .heart-pop {
+      animation: heartBeat 0.35s ease;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Subtle scrollbar for modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #E2D5CE;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-cream text-sm font-medium px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1">
+
+    <!-- Header & Intro -->
+    <header class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blush/80 text-terracotta text-xs font-semibold tracking-wide uppercase mb-4">
+        <span>💌</span> Date Night Styling Assistant
+      </div>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-charcoal mb-3">
+        Help Me Pick My Shirt
+      </h1>
+      <p class="text-base sm:text-lg text-charcoal/70 font-medium">
+        10 shirts. 1 winner. Your call.
+      </p>
+
+      <!-- Controls Bar: Mode Tabs + Customize Button -->
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <!-- Segmented Mode Toggle -->
+        <div class="inline-flex p-1.5 bg-white rounded-2xl shadow-soft border border-charcoal/5 w-full sm:w-auto">
+          <button
+            id="tab-gallery"
+            onclick="switchMode('gallery')"
+            class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-terracotta text-white shadow-sm flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            Gallery View
+          </button>
+          <button
+            id="tab-tournament"
+            onclick="switchMode('tournament')"
+            class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-charcoal/70 hover:text-charcoal flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            This or That
+          </button>
+        </div>
+
+        <!-- Customize / Upload Button -->
+        <button
+          onclick="openCustomizeModal()"
+          class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-white hover:bg-blush/50 text-charcoal/80 hover:text-terracotta text-sm font-semibold shadow-soft border border-charcoal/5 transition-all duration-200 flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Customize / Upload My Shirts
+        </button>
+      </div>
+    </header>
+
+    <!-- Shortlist Pill Bar (Visible in Gallery Mode when >= 1 liked) -->
+    <div id="shortlist-bar" class="hidden max-w-2xl mx-auto mb-6 bg-white/90 backdrop-blur border border-terracotta/20 rounded-2xl px-4 py-2.5 shadow-soft flex items-center justify-between gap-3 animate-fade-up">
+      <div class="flex items-center gap-2 text-sm text-charcoal/80">
+        <span class="text-terracotta text-base">♥</span>
+        <span>Shortlisted: <strong id="shortlist-count">0</strong> favorite(s)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="filter-fav-btn"
+          onclick="toggleFavoritesFilter()"
+          class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blush text-terracotta hover:bg-terracotta hover:text-white transition-colors"
+        >
+          Show Favorites Only
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: GALLERY VIEW                       -->
+    <!-- ========================================== -->
+    <main id="view-gallery" class="animate-fade-up">
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: "THIS OR THAT" TOURNAMENT VIEW     -->
+    <!-- ========================================== -->
+    <section id="view-tournament" class="hidden max-w-4xl mx-auto animate-fade-up">
+      <!-- Progress Bar -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between text-xs font-semibold text-charcoal/60 mb-2">
+          <span id="tourney-round-label">Round 1 • Pick Your Favorite</span>
+          <span id="tourney-progress-text">Match 1 of 9</span>
+        </div>
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden shadow-inner border border-charcoal/5">
+          <div id="tourney-progress-bar" class="h-full bg-terracotta rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Showdown Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 relative">
+        <!-- VS Badge -->
+        <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-charcoal text-cream font-serif font-bold text-sm items-center justify-center shadow-lg border-4 border-cream">
+          VS
+        </div>
+
+        <!-- Left Option -->
+        <button
+          id="tourney-card-left"
+          onclick="pickTourneyWinner(0)"
+          class="group bg-white rounded-3xl p-5 shadow-soft hover:shadow-hover border-2 border-transparent hover:border-terracotta transition-all duration-300 text-left flex flex-col cursor-pointer"
+        >
+          <div id="tourney-visual-left" class="aspect-square w-full rounded-2xl bg-cream/90 mb-4 p-4 flex items-center justify-center overflow-hidden"></div>
+          <span id="tourney-badge-left" class="text-[11px] font-bold text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full w-fit">#1</span>
+          <h3 id="tourney-name-left" class="font-serif text-xl sm:text-2xl font-bold text-charcoal mt-2">Shirt A</h3>
+          <p id="tourney-vibe-left" class="text-sm text-charcoal/60 mt-0.5 mb-4">Vibe</p>
+          <span class="mt-auto w-full py-3 rounded-2xl bg-blush/70 group-hover:bg-terracotta text-terracotta group-hover:text-white text-sm font-bold text-center transition-colors">
+            Pick This One
+          </span>
+        </button>
+
+        <!-- Right Option -->
+        <button
+          id="tourney-card-right"
+          onclick="pickTourneyWinner(1)"
+          class="group bg-white rounded-3xl p-5 shadow-soft hover:shadow-hover border-2 border-transparent hover:border-terracotta transition-all duration-300 text-left flex flex-col cursor-pointer"
+        >
+          <div id="tourney-visual-right" class="aspect-square w-full rounded-2xl bg-cream/90 mb-4 p-4 flex items-center justify-center overflow-hidden"></div>
+          <span id="tourney-badge-right" class="text-[11px] font-bold text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full w-fit">#2</span>
+          <h3 id="tourney-name-right" class="font-serif text-xl sm:text-2xl font-bold text-charcoal mt-2">Shirt B</h3>
+          <p id="tourney-vibe-right" class="text-sm text-charcoal/60 mt-0.5 mb-4">Vibe</p>
+          <span class="mt-auto w-full py-3 rounded-2xl bg-blush/70 group-hover:bg-terracotta text-terracotta group-hover:text-white text-sm font-bold text-center transition-colors">
+            Pick This One
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: FINAL WINNER POPUP MODAL           -->
+    <!-- ========================================== -->
+    <div id="view-winner" onclick="handleWinnerBackdropClick(event)" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/55 backdrop-blur-sm p-4 overflow-y-auto">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-terracotta/15 text-center relative overflow-hidden w-full max-w-lg animate-pop-in my-auto">
+        <!-- Decorative top accent -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blush via-terracotta to-blush"></div>
+
+        <!-- Close (X) Button -->
+        <button
+          onclick="closeWinnerModal()"
+          aria-label="Close winner popup"
+          class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-cream hover:bg-blush text-charcoal/70 hover:text-terracotta flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blush text-terracotta text-xs font-bold uppercase tracking-wider mb-3 mt-1">
+          🎉 Official Winner
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mb-1">
+          We Have a Winner! 🎉
+        </h2>
+        <p class="text-sm text-charcoal/65 mb-5">
+          Great taste! This is officially the shirt I'm wearing.
+        </p>
+
+        <!-- Winner Image / SVG Showcase -->
+        <div class="w-48 h-48 sm:w-56 sm:h-56 mx-auto rounded-2xl bg-cream p-3 shadow-inner border border-charcoal/5 mb-4 flex items-center justify-center overflow-hidden">
+          <div id="winner-visual" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+
+        <div class="mb-5">
+          <span id="winner-badge" class="text-xs font-semibold text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Shirt #1</span>
+          <h3 id="winner-name" class="font-serif text-2xl font-bold text-charcoal mt-2">Crisp White Oxford</h3>
+          <p id="winner-vibe" class="text-sm text-charcoal/65 mt-0.5">Clean & timeless</p>
+        </div>
+
+        <!-- Final Note Input -->
+        <div class="text-left mb-5">
+          <label for="winner-note" class="block text-xs font-semibold uppercase tracking-wide text-charcoal/60 mb-1.5">
+            Add a styling note (optional)
+          </label>
+          <textarea
+            id="winner-note"
+            rows="2"
+            oninput="updateWhatsAppLink()"
+            placeholder="e.g., Wear this with the black jeans and white sneakers!"
+            class="w-full rounded-2xl bg-cream border border-charcoal/10 px-4 py-3 text-sm text-charcoal placeholder:text-charcoal/35 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition-all resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col gap-2.5">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button
+              id="copy-whatsapp-btn"
+              onclick="copyChoiceForWhatsApp()"
+              class="flex-1 bg-terracotta hover:bg-terracottaDark text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm"
+            >
+              <svg id="copy-btn-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-btn-label">Copy Choice for WhatsApp</span>
+            </button>
+            <a
+              id="send-whatsapp-link"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sm:flex-initial bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold py-3.5 px-5 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 text-sm"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.85 11.85 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.75.98 1-3.66-.23-.38a9.86 9.86 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.89 7c0 5.45-4.44 9.89-9.9 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+              </svg>
+              Send via WhatsApp
+            </a>
+          </div>
+          <button
+            onclick="startOver()"
+            class="w-full bg-cream hover:bg-blush/60 text-charcoal font-semibold py-3 px-5 rounded-2xl border border-charcoal/10 transition-colors cursor-pointer text-sm"
+          >
+            Pick Again / Back to Gallery
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Subtle Footer -->
+  <footer class="text-center py-6 text-xs text-charcoal/45">
+    Made with love to settle the hardest wardrobe decision of the day.
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CUSTOMIZE / UPLOAD MY SHIRTS        -->
+  <!-- ========================================== -->
+  <div id="customize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/40 backdrop-blur-sm p-4">
+    <div class="bg-cream w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl border border-charcoal/10 flex flex-col overflow-hidden animate-pop-in">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 bg-white border-b border-charcoal/5 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-charcoal">Customize Your 10 Shirts</h3>
+          <p class="text-xs text-charcoal/60 mt-0.5">Upload real photos from your device or tweak names & vibes. Saved automatically.</p>
+        </div>
+        <button
+          onclick="closeCustomizeModal()"
+          class="w-9 h-9 rounded-full bg-cream hover:bg-blush text-charcoal/70 hover:text-terracotta flex items-center justify-center transition-colors"
+          aria-label="Close modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable List of 10 Shirts) -->
+      <div id="customize-list" class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-4 flex-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-white border-t border-charcoal/5 flex items-center justify-between gap-3">
+        <button
+          onclick="resetToDefaults()"
+          class="text-xs sm:text-sm font-semibold text-charcoal/55 hover:text-red-500 transition-colors"
+        >
+          Reset All to Default
+        </button>
+        <button
+          onclick="closeCustomizeModal()"
+          class="px-6 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold shadow-sm transition-colors"
+        >
+          Done & Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION JAVASCRIPT                     -->
+  <!-- ========================================== -->
+  <script>
+    const STORAGE_KEY = 'help_me_pick_shirt_v1';
+
+    // Default 10 stylish shirt definitions
+    const DEFAULT_SHIRTS = [
+      { id: 1, name: 'Crisp White Oxford', vibe: 'Timeless & clean', color: '#FFFFFF', stroke: '#D6D3D1', style: 'button', pattern: 'none', comment: '', liked: false, image: null },
+      { id: 2, name: 'Midnight Navy Linen', vibe: 'Dinner date vibe', color: '#1E2D45', stroke: '#111827', style: 'button', pattern: 'linen', comment: '', liked: false, image: null },
+      { id: 3, name: 'Sage Green Casual', vibe: 'For coffee dates', color: '#8FA68E', stroke: '#6A8069', style: 'button', pattern: 'pocket', comment: '', liked: false, image: null },
+      { id: 4, name: 'Terracotta Cuban Collar', vibe: 'Relaxed & warm', color: '#D96B52', stroke: '#B5513A', style: 'cuban', pattern: 'none', comment: '', liked: false, image: null },
+      { id: 5, name: 'Classic Black Crew', vibe: 'Safe, sleek classic', color: '#242426', stroke: '#111111', style: 'crew', pattern: 'none', comment: '', liked: false, image: null },
+      { id: 6, name: 'Powder Blue Striped', vibe: 'Fresh daytime look', color: '#C5DCF0', stroke: '#8EB2D1', style: 'button', pattern: 'stripes', comment: '', liked: false, image: null },
+      { id: 7, name: 'Charcoal Flannel', vibe: 'Cozy evening energy', color: '#4A4E54', stroke: '#2F3237', style: 'button', pattern: 'plaid', comment: '', liked: false, image: null },
+      { id: 8, name: 'Olive Utility Shirt', vibe: 'Rugged & effortless', color: '#5F6647', stroke: '#454B33', style: 'button', pattern: 'utility', comment: '', liked: false, image: null },
+      { id: 9, name: 'Cream Knit Polo', vibe: 'Soft & elevated', color: '#F3EAD8', stroke: '#D6C7AA', style: 'polo', pattern: 'knit', comment: '', liked: false, image: null },
+      { id: 10, name: 'Burgundy Button-Down', vibe: 'Bold night-out pick', color: '#6E2B38', stroke: '#4B1B24', style: 'button', pattern: 'none', comment: '', liked: false, image: null }
+    ];
+
+    // App State
+    let shirts = [];
+    let currentMode = 'gallery'; // 'gallery' | 'tournament' | 'winner'
+    let showFavoritesOnly = false;
+    let winnerShirtId = null;
+
+    // Tournament State
+    let tourneyQueue = [];
+    let tourneyNextRound = [];
+    let tourneyCurrentPair = [];
+    let tourneyTotalMatches = 9; // For 10 shirts, always 9 matches to crown 1 winner
+    let tourneyMatchesDone = 0;
+
+    // Load saved data from localStorage
+    function loadShirts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 10) {
+            shirts = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load from localStorage:', e);
+      }
+      shirts = JSON.parse(JSON.stringify(DEFAULT_SHIRTS));
+    }
+
+    // Save current state to localStorage
+    function saveShirts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(shirts));
+      } catch (e) {
+        showToast('Storage full—try using smaller photos', '⚠️');
+      }
+    }
+
+    // Generate clean boutique SVG illustration for a shirt
+    function getShirtSVG(shirt) {
+      const uid = `shirt-pat-${shirt.id}-${Math.floor(Math.random() * 10000)}`;
+      const c = shirt.color || '#FFFFFF';
+      const s = shirt.stroke || '#CCCCCC';
+      const isDark = ['#1E2D45', '#242426', '#4A4E54', '#5F6647', '#6E2B38', '#D96B52'].includes(c.toUpperCase());
+      const btnColor = isDark ? 'rgba(255,255,255,0.65)' : 'rgba(31,31,31,0.45)';
+      const lineColor = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(31,31,31,0.12)';
+
+      let patternDef = '';
+      let patternFill = '';
+
+      if (shirt.pattern === 'stripes') {
+        patternDef = `
+          <pattern id="${uid}" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="${c}" />
+            <line x1="6" y1="0" x2="6" y2="12" stroke="#FFFFFF" stroke-width="3" opacity="0.7" />
+          </pattern>`;
+        patternFill = `url(#${uid})`;
+      } else if (shirt.pattern === 'plaid') {
+        patternDef = `
+          <pattern id="${uid}" width="20" height="20" patternUnits="userSpaceOnUse">
+            <rect width="20" height="20" fill="${c}" />
+            <line x1="0" y1="10" x2="20" y2="10" stroke="rgba(255,255,255,0.12)" stroke-width="3" />
+            <line x1="10" y1="0" x2="10" y2="20" stroke="rgba(255,255,255,0.12)" stroke-width="3" />
+            <line x1="0" y1="0" x2="20" y2="0" stroke="rgba(0,0,0,0.18)" stroke-width="1" />
+          </pattern>`;
+        patternFill = `url(#${uid})`;
+      } else if (shirt.pattern === 'linen') {
+        patternDef = `
+          <pattern id="${uid}" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill="${c}" />
+            <path d="M0 4h8M4 0v8" stroke="rgba(255,255,255,0.06)" stroke-width="0.7" />
+          </pattern>`;
+        patternFill = `url(#${uid})`;
+      } else if (shirt.pattern === 'knit') {
+        patternDef = `
+          <pattern id="${uid}" width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect width="10" height="10" fill="${c}" />
+            <path d="M5 1L5 9" stroke="rgba(160,135,100,0.18)" stroke-width="1.2" stroke-dasharray="2 2" />
+          </pattern>`;
+        patternFill = `url(#${uid})`;
+      }
+
+      const fill = patternFill || c;
+
+      // Neckline & center details by shirt style
+      let details = '';
+      if (shirt.style === 'button') {
+        details = `
+          <path d="M84 36 L100 58 L116 36" fill="none" stroke="${s}" stroke-width="2" stroke-linejoin="round" />
+          <path d="M80 34 L100 52 L88 60 L74 44 Z" fill="${fill}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M120 34 L100 52 L112 60 L126 44 Z" fill="${fill}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round" />
+          <line x1="100" y1="54" x2="100" y2="174" stroke="${lineColor}" stroke-width="2" />
+          <circle cx="100" cy="72" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="94" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="116" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="138" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="160" r="2.2" fill="${btnColor}" />
+        `;
+      } else if (shirt.style === 'cuban') {
+        details = `
+          <path d="M84 36 L100 72 L116 36" fill="rgba(0,0,0,0.08)" />
+          <path d="M80 35 L100 68 L84 68 L70 46 Z" fill="${fill}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M120 35 L100 68 L116 68 L130 46 Z" fill="${fill}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round" />
+          <line x1="100" y1="70" x2="100" y2="174" stroke="${lineColor}" stroke-width="2" />
+          <circle cx="100" cy="88" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="112" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="136" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="160" r="2.2" fill="${btnColor}" />
+        `;
+      } else if (shirt.style === 'polo') {
+        details = `
+          <path d="M80 35 L100 54 L120 35" fill="none" stroke="${s}" stroke-width="2" />
+          <path d="M78 35 L100 52 L88 58 L72 44 Z" fill="${fill}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M122 35 L100 52 L112 58 L128 44 Z" fill="${fill}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round" />
+          <rect x="95" y="54" width="10" height="36" rx="2" fill="none" stroke="${lineColor}" stroke-width="1.8" />
+          <circle cx="100" cy="66" r="2.2" fill="${btnColor}" />
+          <circle cx="100" cy="80" r="2.2" fill="${btnColor}" />
+        `;
+      } else if (shirt.style === 'crew') {
+        details = `
+          <path d="M80 36 Q100 54 120 36" fill="none" stroke="${s}" stroke-width="4" stroke-linecap="round" />
+          <path d="M82 36 Q100 51 118 36" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+        `;
+      }
+
+      // Pockets
+      let pockets = '';
+      if (shirt.pattern === 'pocket') {
+        pockets = `<path d="M114 82 h20 v18 l-10 5 l-10 -5 z" fill="none" stroke="${lineColor}" stroke-width="1.8" />`;
+      } else if (shirt.pattern === 'utility') {
+        pockets = `
+          <rect x="64" y="80" width="22" height="22" rx="2" fill="rgba(0,0,0,0.06)" stroke="${s}" stroke-width="1.4" />
+          <path d="M64 80 L75 88 L86 80" fill="none" stroke="${s}" stroke-width="1.4" />
+          <rect x="114" y="80" width="22" height="22" rx="2" fill="rgba(0,0,0,0.06)" stroke="${s}" stroke-width="1.4" />
+          <path d="M114 80 L125 88 L136 80" fill="none" stroke="${s}" stroke-width="1.4" />
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-sm transition-transform duration-300 group-hover:scale-105">
+          <defs>${patternDef}</defs>
+          <!-- Subtle hanger -->
+          <path d="M96 20 a4 4 0 1 1 8 0 c0 3-4 4-4 8 L78 38 M100 28 L122 38" fill="none" stroke="#B8A99A" stroke-width="2.2" stroke-linecap="round" />
+          <!-- Shirt Body Silhouette -->
+          <path
+            d="M80 35 L48 48 L22 86 L46 102 L60 82 L58 172 Q100 180 142 172 L140 82 L154 102 L178 86 L152 48 L120 35 Q100 44 80 35 Z"
+            fill="${fill}"
+            stroke="${s}"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <!-- Soft sleeve fold lines -->
+          <path d="M60 82 L57 62" fill="none" stroke="${lineColor}" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M140 82 L143 62" fill="none" stroke="${lineColor}" stroke-width="1.5" stroke-linecap="round" />
+          ${details}
+          ${pockets}
+        </svg>
+      `;
+    }
+
+    // Render either uploaded image or SVG illustration
+    function renderShirtVisual(shirt) {
+      if (shirt.image) {
+        return `<img src="${shirt.image}" alt="${escapeHtml(shirt.name)}" class="w-full h-full object-cover rounded-xl" />`;
+      }
+      return getShirtSVG(shirt);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // Render Gallery Grid
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      const favCount = shirts.filter(s => s.liked).length;
+
+      // Update shortlist bar
+      const shortlistBar = document.getElementById('shortlist-bar');
+      document.getElementById('shortlist-count').textContent = favCount;
+      if (favCount > 0 && currentMode === 'gallery') {
+        shortlistBar.classList.remove('hidden');
+      } else {
+        shortlistBar.classList.add('hidden');
+        showFavoritesOnly = false;
+      }
+
+      const filterBtn = document.getElementById('filter-fav-btn');
+      filterBtn.textContent = showFavoritesOnly ? 'Show All 10' : 'Show Favorites Only';
+
+      const visibleShirts = showFavoritesOnly ? shirts.filter(s => s.liked) : shirts;
+
+      grid.innerHTML = visibleShirts.map(shirt => `
+        <article class="group bg-white rounded-3xl p-3.5 shadow-soft hover:shadow-hover border border-charcoal/5 transition-all duration-300 flex flex-col">
+          <!-- Shirt Visual Box -->
+          <div class="relative aspect-square w-full rounded-2xl bg-cream/90 mb-3 overflow-hidden flex items-center justify-center p-2">
+            <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur text-[11px] font-bold text-charcoal/80 shadow-sm">
+              #${shirt.id}
+            </span>
+            <button
+              onclick="toggleLike(${shirt.id}, this)"
+              aria-label="Favorite ${escapeHtml(shirt.name)}"
+              class="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-sm flex items-center justify-center transition-transform hover:scale-110 cursor-pointer"
+            >
+              <svg class="w-4 h-4 ${shirt.liked ? 'text-terracotta fill-terracotta' : 'text-charcoal/40'}" fill="${shirt.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </button>
+            <div class="w-full h-full flex items-center justify-center">
+              ${renderShirtVisual(shirt)}
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="px-1 flex-1 flex flex-col">
+            <h3 class="font-semibold text-[15px] text-charcoal leading-snug">${escapeHtml(shirt.name)}</h3>
+            <p class="text-xs text-charcoal/55 mt-0.5 mb-2.5">${escapeHtml(shirt.vibe)}</p>
+
+            <!-- Quick Optional Comment -->
+            <input
+              type="text"
+              value="${escapeHtml(shirt.comment)}"
+              oninput="updateComment(${shirt.id}, this.value)"
+              placeholder="Add a quick note..."
+              class="w-full text-xs bg-cream/80 border border-charcoal/10 rounded-xl px-2.5 py-2 mb-3 text-charcoal placeholder:text-charcoal/35 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta transition-all"
+            />
+
+            <!-- Pick Winner Button -->
+            <button
+              onclick="selectWinner(${shirt.id})"
+              class="mt-auto w-full py-2.5 rounded-xl bg-blush/70 hover:bg-terracotta text-terracotta hover:text-white text-xs font-bold transition-all duration-200 cursor-pointer"
+            >
+              Choose This Winner!
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleLike(id, btnEl) {
+      const shirt = shirts.find(s => s.id === id);
+      if (!shirt) return;
+      shirt.liked = !shirt.liked;
+      saveShirts();
+      renderGallery();
+    }
+
+    function toggleFavoritesFilter() {
+      showFavoritesOnly = !showFavoritesOnly;
+      renderGallery();
+    }
+
+    function updateComment(id, val) {
+      const shirt = shirts.find(s => s.id === id);
+      if (!shirt) return;
+      shirt.comment = val;
+      saveShirts();
+    }
+
+    // Switch Views
+    function switchMode(mode) {
+      currentMode = mode;
+
+      const galleryView = document.getElementById('view-gallery');
+      const tourneyView = document.getElementById('view-tournament');
+      const winnerView = document.getElementById('view-winner');
+      const shortlistBar = document.getElementById('shortlist-bar');
+
+      const tabGallery = document.getElementById('tab-gallery');
+      const tabTourney = document.getElementById('tab-tournament');
+
+      galleryView.classList.add('hidden');
+      tourneyView.classList.add('hidden');
+      winnerView.classList.add('hidden');
+      shortlistBar.classList.add('hidden');
+
+      // Reset tab styles
+      tabGallery.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-charcoal/70 hover:text-charcoal flex items-center justify-center gap-2';
+      tabTourney.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-charcoal/70 hover:text-charcoal flex items-center justify-center gap-2';
+
+      if (mode === 'gallery') {
+        tabGallery.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-terracotta text-white shadow-sm flex items-center justify-center gap-2';
+        galleryView.classList.remove('hidden');
+        renderGallery();
+      } else if (mode === 'tournament') {
+        tabTourney.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-terracotta text-white shadow-sm flex items-center justify-center gap-2';
+        tourneyView.classList.remove('hidden');
+        initTournament();
+      } else if (mode === 'winner') {
+        winnerView.classList.remove('hidden');
+      }
+    }
+
+    // "This or That" Tournament Logic
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function initTournament() {
+      tourneyQueue = shuffleArray(shirts.map(s => s.id));
+      tourneyNextRound = [];
+      tourneyMatchesDone = 0;
+      tourneyTotalMatches = shirts.length - 1;
+      loadNextMatch();
+    }
+
+    function loadNextMatch() {
+      // If queue has 0 or 1 item, advance next round
+      if (tourneyQueue.length === 1) {
+        tourneyNextRound.push(tourneyQueue.shift());
+      }
+      if (tourneyQueue.length === 0) {
+        if (tourneyNextRound.length === 1) {
+          selectWinner(tourneyNextRound[0]);
+          return;
+        }
+        tourneyQueue = shuffleArray(tourneyNextRound);
+        tourneyNextRound = [];
+      }
+
+      tourneyCurrentPair = [tourneyQueue.shift(), tourneyQueue.shift()];
+      renderTournamentMatch();
+    }
+
+    function renderTournamentMatch() {
+      const leftShirt = shirts.find(s => s.id === tourneyCurrentPair[0]);
+      const rightShirt = shirts.find(s => s.id === tourneyCurrentPair[1]);
+
+      const matchNum = tourneyMatchesDone + 1;
+      const pct = Math.round((tourneyMatchesDone / tourneyTotalMatches) * 100);
+      document.getElementById('tourney-progress-bar').style.width = `${Math.max(8, pct)}%`;
+      document.getElementById('tourney-progress-text').textContent = `Match ${matchNum} of ${tourneyTotalMatches}`;
+
+      const roundLabel = document.getElementById('tourney-round-label');
+      if (matchNum === tourneyTotalMatches) {
+        roundLabel.textContent = 'Grand Finale • Pick the Winner';
+      } else if (matchNum >= tourneyTotalMatches - 2) {
+        roundLabel.textContent = 'Semi-Finals • Almost there';
+      } else {
+        roundLabel.textContent = 'Head-to-Head • Pick Your Favorite';
+      }
+
+      if (leftShirt) {
+        document.getElementById('tourney-visual-left').innerHTML = renderShirtVisual(leftShirt);
+        document.getElementById('tourney-badge-left').textContent = `Shirt #${leftShirt.id}`;
+        document.getElementById('tourney-name-left').textContent = leftShirt.name;
+        document.getElementById('tourney-vibe-left').textContent = leftShirt.vibe;
+      }
+
+      if (rightShirt) {
+        document.getElementById('tourney-visual-right').innerHTML = renderShirtVisual(rightShirt);
+        document.getElementById('tourney-badge-right').textContent = `Shirt #${rightShirt.id}`;
+        document.getElementById('tourney-name-right').textContent = rightShirt.name;
+        document.getElementById('tourney-vibe-right').textContent = rightShirt.vibe;
+      }
+    }
+
+    function pickTourneyWinner(sideIndex) {
+      const chosenId = tourneyCurrentPair[sideIndex];
+      if (!chosenId) return;
+      tourneyNextRound.push(chosenId);
+      tourneyMatchesDone++;
+      loadNextMatch();
+    }
+
+    // Winner Modal Screen
+    function selectWinner(id) {
+      winnerShirtId = id;
+      const shirt = shirts.find(s => s.id === id);
+      if (!shirt) return;
+
+      document.getElementById('winner-visual').innerHTML = renderShirtVisual(shirt);
+      document.getElementById('winner-badge').textContent = `Shirt #${shirt.id}`;
+      document.getElementById('winner-name').textContent = shirt.name;
+      document.getElementById('winner-vibe').textContent = shirt.vibe;
+      document.getElementById('winner-note').value = shirt.comment || '';
+
+      // Reset copy button label
+      document.getElementById('copy-btn-label').textContent = 'Copy Choice for WhatsApp';
+      updateWhatsAppLink();
+
+      const winnerModal = document.getElementById('view-winner');
+      winnerModal.classList.remove('hidden');
+      winnerModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+
+      launchConfetti();
+    }
+
+    function getWinnerMessage() {
+      const shirt = shirts.find(s => s.id === winnerShirtId);
+      if (!shirt) return '';
+      const note = document.getElementById('winner-note').value.trim();
+      let text = `I picked Shirt #${shirt.id}: ${shirt.name}! (${shirt.vibe}) 🎉`;
+      if (note) {
+        text += ` Note: "${note}"`;
+      }
+      return text;
+    }
+
+    function updateWhatsAppLink() {
+      const link = document.getElementById('send-whatsapp-link');
+      if (!link) return;
+      const text = getWinnerMessage();
+      link.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+
+    function closeWinnerModal() {
+      const winnerModal = document.getElementById('view-winner');
+      winnerModal.classList.add('hidden');
+      winnerModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function handleWinnerBackdropClick(event) {
+      if (event.target.id === 'view-winner') {
+        closeWinnerModal();
+      }
+    }
+
+    function startOver() {
+      closeWinnerModal();
+      switchMode('gallery');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Copy Choice for WhatsApp using execCommand('copy') for iframe compatibility
+    function copyChoiceForWhatsApp() {
+      const text = getWinnerMessage();
+      if (!text) return;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-btn-label');
+        label.textContent = '✓ Copied! Ready to Paste';
+        showToast('Choice copied for WhatsApp!', '💌');
+        setTimeout(() => {
+          label.textContent = 'Copy Choice for WhatsApp';
+        }, 2500);
+      } catch (err) {
+        showToast('Could not copy automatically', '⚠️');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Customize Modal
+    function openCustomizeModal() {
+      renderCustomizeList();
+      const modal = document.getElementById('customize-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomizeModal() {
+      const modal = document.getElementById('customize-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      saveShirts();
+      if (currentMode === 'gallery') renderGallery();
+      if (currentMode === 'tournament') renderTournamentMatch();
+    }
+
+    function renderCustomizeList() {
+      const container = document.getElementById('customize-list');
+      container.innerHTML = shirts.map(shirt => `
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-charcoal/5 flex flex-col sm:flex-row items-center gap-4">
+          <!-- Thumbnail -->
+          <div class="w-20 h-20 rounded-xl bg-cream p-1.5 shrink-0 flex items-center justify-center overflow-hidden border border-charcoal/5">
+            ${renderShirtVisual(shirt)}
+          </div>
+
+          <!-- Fields -->
+          <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-charcoal/50 uppercase tracking-wide">Shirt #${shirt.id} Name</label>
+              <input
+                type="text"
+                value="${escapeHtml(shirt.name)}"
+                oninput="editShirtField(${shirt.id}, 'name', this.value)"
+                class="w-full mt-0.5 px-3 py-2 text-sm bg-cream border border-charcoal/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta"
+              />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-charcoal/50 uppercase tracking-wide">Short Vibe / Note</label>
+              <input
+                type="text"
+                value="${escapeHtml(shirt.vibe)}"
+                oninput="editShirtField(${shirt.id}, 'vibe', this.value)"
+                class="w-full mt-0.5 px-3 py-2 text-sm bg-cream border border-charcoal/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta"
+              />
+            </div>
+          </div>
+
+          <!-- Upload / Remove Photo -->
+          <div class="flex sm:flex-col items-center gap-2 shrink-0 w-full sm:w-auto">
+            <label class="flex-1 sm:flex-initial text-center px-3.5 py-2 rounded-xl bg-blush/80 hover:bg-terracotta text-terracotta hover:text-white text-xs font-bold cursor-pointer transition-colors">
+              Upload Photo
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(${shirt.id}, this)" />
+            </label>
+            ${shirt.image ? `
+              <button onclick="removePhoto(${shirt.id})" class="text-[11px] font-semibold text-charcoal/50 hover:text-red-500 transition-colors">
+                Use SVG
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editShirtField(id, field, val) {
+      const shirt = shirts.find(s => s.id === id);
+      if (!shirt) return;
+      shirt[field] = val;
+      saveShirts();
+    }
+
+    function handlePhotoUpload(id, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const shirt = shirts.find(s => s.id === id);
+        if (!shirt) return;
+        shirt.image = e.target.result;
+        saveShirts();
+        renderCustomizeList();
+        showToast(`Updated photo for Shirt #${id}!`, '📸');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(id) {
+      const shirt = shirts.find(s => s.id === id);
+      if (!shirt) return;
+      shirt.image = null;
+      saveShirts();
+      renderCustomizeList();
+    }
+
+    function resetToDefaults() {
+      shirts = JSON.parse(JSON.stringify(DEFAULT_SHIRTS));
+      saveShirts();
+      renderCustomizeList();
+      renderGallery();
+      showToast('All 10 shirts reset to defaults', '↺');
+    }
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // Subtle Boutique Confetti Animation
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#D96B52', '#F4E3DD', '#E8A598', '#8FA68E', '#F3D092', '#1F1F1F'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 150,
+        r: 4 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2.5 + Math.random() * 3.5,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 8,
+        opacity: 1
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (frame > 90) p.opacity -= 0.015;
+          if (p.opacity > 0 && p.y < canvas.height + 20) active = true;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.opacity);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+          ctx.restore();
+        });
+        frame++;
+        if (active) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // Initialize App on Load
+    window.onload = function () {
+      loadShirts();
+      renderGallery();
+    };
+  </script>
+</body>
+</html>
