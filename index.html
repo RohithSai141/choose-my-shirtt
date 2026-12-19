@@ -114,7 +114,7 @@
     <!-- Header & Intro -->
     <header class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 animate-fade-up">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blush/80 text-terracotta text-xs font-semibold tracking-wide uppercase mb-4">
-        <span>💌</span> Styling Assistant
+        <span>💌</span> Date Night Styling Assistant
       </div>
       <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-charcoal mb-3">
         Help Me Pick My Shirt
@@ -283,6 +283,15 @@
           <span id="winner-badge" class="text-xs font-semibold text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Shirt #1</span>
           <h3 id="winner-name" class="font-serif text-2xl font-bold text-charcoal mt-2">Crisp White Oxford</h3>
           <p id="winner-vibe" class="text-sm text-charcoal/65 mt-0.5">Clean & timeless</p>
+        </div>
+
+        <div class="text-left mb-5">
+          <label for="visitor-name" class="block text-xs font-semibold uppercase tracking-wide text-charcoal/60 mb-1.5">Your name</label>
+          <input id="visitor-name" type="text" maxlength="80" autocomplete="name" placeholder="Enter your name"
+            class="w-full rounded-2xl bg-cream border border-charcoal/10 px-4 py-3 text-sm text-charcoal placeholder:text-charcoal/35 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition-all" />
+          <button id="submit-choice-btn" type="button" onclick="submitChoiceToEmail()"
+            class="w-full mt-3 bg-charcoal hover:bg-charcoal/85 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md transition-all duration-200 text-sm">Submit My Choice</button>
+          <p id="submit-choice-status" class="text-xs text-charcoal/60 mt-2 text-center" aria-live="polite">Your name and selected shirt will be emailed to the website owner.</p>
         </div>
 
         <!-- Final Note Input -->
@@ -776,6 +785,54 @@
     }
 
     // Winner Modal Screen
+    const SELECTION_NOTIFICATION_EMAIL = 'rohithsaiatkuri@gmail.com';
+
+    async function submitChoiceToEmail() {
+      const nameInput = document.getElementById('visitor-name');
+      const status = document.getElementById('submit-choice-status');
+      const button = document.getElementById('submit-choice-btn');
+      const name = nameInput.value.trim();
+      const shirt = shirts.find(s => s.id === winnerShirtId);
+      if (!name) {
+        status.textContent = 'Please enter your name first.';
+        nameInput.focus();
+        return;
+      }
+      if (!shirt) {
+        status.textContent = 'Please select a shirt before submitting.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Submitting...';
+      status.textContent = 'Sending your selection...';
+      try {
+        const response = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SELECTION_NOTIFICATION_EMAIL), {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+          body: JSON.stringify({
+            name: name,
+            selected_shirt: shirt.name,
+            shirt_number: shirt.id,
+            _subject: 'New shirt selection from ' + name,
+            _template: 'table',
+            _captcha: 'false'
+          })
+        });
+        const result = await response.json();
+        if (!response.ok || String(result.success) !== 'true') {
+          throw new Error(result.message || 'The email service did not accept the submission.');
+        }
+        status.textContent = 'Thank you! Your choice has been sent.';
+        button.textContent = 'Submitted ✓';
+        showToast('Your choice was sent!', '✓');
+      } catch (error) {
+        console.error('Shirt selection submission error:', error);
+        status.textContent = error.message || 'Could not send your choice. Please try again.';
+        button.disabled = false;
+        button.textContent = 'Submit My Choice';
+      }
+    }
+
     function selectWinner(id) {
       winnerShirtId = id;
       const shirt = shirts.find(s => s.id === id);
